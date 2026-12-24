@@ -17,6 +17,7 @@
 | 5 | Muhammad Irsyad Rahmad M | `20230140227` |
 | 6 | Andhika Prima Hutama | `20230140239` |
 | 7 | Muhammad Rafi Ramadhan Kartika | `20230140138` |
+| 8 | Naufal Zuhdy Rabbani | `20230140061` |
 
 ---
 
