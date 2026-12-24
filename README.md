@@ -66,7 +66,10 @@ KanvasChain berfokus pada **pembuktian keberadaan file dan verifikasi keaslian s
    - Optimasi *storage packing* (`owner`, `yearCreated`, `timestamp`), *Custom Errors* (`InvalidImageHash`, `ArtworkAlreadyRegistered`, `EmptyField`, `FieldTooLong`, `InvalidYear`), dan pencegahan duplikat hash on-chain.
    - Validasi batas panjang string (`MAX_TITLE_LENGTH`, `MAX_ARTIST_LENGTH`, `MAX_MEDIUM_LENGTH`, `MAX_CID_LENGTH`) dan rentang tahun (`1..9999`).
    - Fungsi baca `verifyArtwork`, `getAllArtworks`, serta fondasi pagination `getArtworkCount` dan `getArtworks(offset, limit)`.
-   - Skrip deployment (`scripts/deploy.js`) yang otomatis mengekspor ABI dan melakukan *merge* pemetaan alamat per `chainId` (`deployments`) ke `/frontend/src/contracts/KanvasChain.json`.
+   - Skrip deployment (`deploy/01_deploy.js`) mencetak alamat kontrak per jaringan;
+   frontend memakai `npm run sync:contract` untuk mengganti ABI (dari artifact
+   `canvaschain/artifacts/KanvasChain.json`) dan memerge `deployments[chainId]`
+   ke `/frontend/src/contracts/KanvasChain.json`.
 
 ---
 
@@ -113,9 +116,33 @@ ProjectAkhirBC/
 
 ---
 
+## Frontend (implementasi)
+
+Aplikasi web KanvasChain berada di `canvaschain/frontend/` (React 19 + Vite 6 + Tailwind v4 + Ethers v6), dengan workspace Hardhat di `canvaschain/`. Panduan singkat:
+
+```bash
+cd canvaschain/frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Isi `VITE_RPC_URL`, `VITE_DEFAULT_CHAIN_ID`, dan `VITE_PINATA_JWT` pada `.env`.
+Frontend membaca ABI/alamat dari `src/contracts/KanvasChain.json`. Skrip deploy
+mencetak alamat kontrak; setelah deploy jalankan
+`npm run sync:contract -- 0xALAMAT 1912` (atau chain id lain) untuk mengganti ABI
+dan menambahkan entri deployment tanpa menimpa jaringan lain. Lihat
+`canvaschain/frontend/README.md` untuk detail, batas klaim, dan troubleshooting.
+
+Catatan: `src/contracts/KanvasChain.json` memuat ABI kontrak yang sudah
+kompilasi, dengan `deployments` kosong. Alamat uji lokal tidak dikomit; isi
+setelah kontrak benar-benar terdeploy di jaringan itu.
+
 ## Roadmap Implementasi
 
 1. **Fase 1 — Inisialisasi `/contracts` & Smart Contract:** Setup Hardhat v2 (`0.8.24`), implementasi `KanvasChain.sol`, dan pengujian unit test (`TC-SC-01` s.d. `TC-SC-07`).
-2. **Fase 2 — Deployment Multi-Network:** Implementasi `scripts/deploy.js` dengan auto-export ABI serta *merge* `deployments[chainId]` ke `/frontend/src/contracts/KanvasChain.json` untuk `localhost` dan `sepolia`.
+2. **Fase 2 — Deployment Multi-Network:** Deploy dengan `deploy/01_deploy.js`
+   (mencetak alamat), lalu sinkronkan frontend lewat `npm run sync:contract`
+   (ABI + `deployments[chainId]`) untuk jaringan yang dipakai.
 3. **Fase 3 — Inisialisasi `/frontend` & Integrasi Inti:** Setup React 19 + Vite 6 + Tailwind v4, `Web3Context` dual-provider, helper hashing SHA-256, `src/utils/pinata.js`, 3 halaman utama (**Register Artwork**, **Verify Authenticity**, **Public Registry**), serta modal lightbox.
 4. **Fase 4 — Pengujian E2E & Panduan Operasional:** Pengujian seluruh skenario `TC-FE-01` s.d. `TC-FE-08` di jaringan lokal/Sepolia dan pembaruan panduan instalasi, konfigurasi `.env`, serta *troubleshooting* di `README.md`.
